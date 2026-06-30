@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Fiscal Mind — Macro-Advisory Foundry</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0B0E12;
+    --ink-2:#10151B;
+    --paper:#ECE7DA;
+    --paper-dim:#C9C3B2;
+    --brass:#B08D57;
+    --brass-bright:#D8B273;
+    --teal:#234B4D;
+    --rust:#8C3B2E;
+    --line:rgba(236,231,218,0.14);
+    --line-strong:rgba(236,231,218,0.28);
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--ink);
+    color:var(--paper);
+    font-family:'IBM Plex Sans', sans-serif;
+    font-weight:400;
+    line-height:1.6;
+    overflow-x:hidden;
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important; scroll-behavior:auto !important;}
+  }
+  ::selection{ background:var(--brass); color:var(--ink); }
+
+  h1,h2,h3{ font-family:'Fraunces', serif; font-weight:600; letter-spacing:-0.01em; }
+  .mono{ font-family:'IBM Plex Mono', monospace; }
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:0.72rem;
+    letter-spacing:0.18em;
+    text-transform:uppercase;
+    color:var(--brass-bright);
+    display:flex; align-items:center; gap:10px;
+  }
+  .eyebrow::before{ content:''; width:18px; height:1px; background:var(--brass); display:inline-block; }
+
+  a{ color:inherit; }
+  img{ max-width:100%; display:block; }
+
+  .wrap{ max-width:1180px; margin:0 auto; padding:0 32px; }
+
+  /* ===== Ticker ===== */
+  .ticker-bar{
+    background:var(--paper);
+    color:var(--ink);
+    overflow:hidden;
+    border-bottom:1px solid var(--ink);
+    position:relative;
+    z-index:50;
+  }
+  .ticker-track{
+    display:flex;
+    white-space:nowrap;
+    width:max-content;
+    animation: scroll-left 48s linear infinite;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:0.74rem;
+    letter-spacing:0.02em;
+  }
+  .ticker-track span{ padding:8px 28px; border-right:1px solid rgba(11,14,18,0.18); }
+  .ticker-track .up{ color:#2E5B3E; }
+  .ticker-track .down{ color:var(--rust); }
+  @keyframes scroll-left{ from{ transform:translateX(0);} to{ transform:translateX(-50%);} }
+
+  /* ===== Header ===== */
+  header{
+    position:sticky; top:0; z-index:40;
+    background:rgba(11,14,18,0.92);
+    backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+  }
+  .nav{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:20px 32px;
+    max-width:1180px; margin:0 auto;
+  }
+  .brand{
+    display:flex; align-items:baseline; gap:10px;
+    font-family:'Fraunces', serif; font-size:1.3rem; font-weight:700;
+  }
+  .brand .mark{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:0.62rem; color:var(--ink);
+    background:var(--brass-bright);
+    padding:3px 6px;
+    letter-spacing:0.05em;
+  }
+  nav ul{ list-style:none; display:flex; gap:34px; }
+  nav ul a{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:0.72rem; letter-spacing:0.08em; text-transform:uppercase;
+    text-decoration:none; color:var(--paper-dim);
+    transition:color 0.2s ease;
+    position:relative;
+  }
+  nav ul a:hover, nav ul a:focus-visible{ color:var(--brass-bright); }
+  .nav-cta{
+    font-family:'IBM Plex Mono', monospace; font-size:0.72rem;
+    letter-spacing:0.06em; text-transform:uppercase;
+    border:1px solid var(--brass); padding:9px 16px;
+    text-decoration:none; color:var(--brass-bright);
+    transition:all 0.2s ease;
+  }
+  .nav-cta:hover{ background:var(--brass); color:var(--ink); }
+  .nav-toggle{ display:none; }
+
+  /* ===== Hero ===== */
+  .hero{
+    position:relative;
+    padding:120px 32px 100px;
+    border-bottom:1px solid var(--line);
+    overflow:hidden;
+  }
+  .hero::before{
+    content:'';
+    position:absolute; inset:0;
+    background-image:
+      repeating-linear-gradient(90deg, var(--line) 0 1px, transparent 1px 160px),
+      repeating-linear-gradient(0deg, var(--line) 0 1px, transparent 1px 160px);
+    opacity:0.5;
+    pointer-events:none;
+  }
+  .hero-inner{ max-width:1180px; margin:0 auto; position:relative; }
+  .hero-grid{
+    display:grid; grid-template-columns:1.4fr 1fr; gap:60px; align-items:end;
+  }
+  .hero h1{
+    font-size:clamp(2.6rem, 5.4vw, 4.6rem);
+    line-height:1.02;
+    color:var(--paper);
+    margin:22px 0 26px;
+    max-width:13ch;
+  }
+  .hero h1 em{ font-style:italic; color:var(--brass-bright); }
+  .hero p.lede{
+    font-size:1.08rem; color:var(--paper-dim); max-width:46ch; margin-bottom:34px;
+  }
+  .hero-actions{ display:flex; gap:16px; flex-wrap:wrap; }
+  .btn-primary{
+    background:var(--brass-bright); color:var(--ink);
+    font-family:'IBM Plex Mono', monospace; font-size:0.78rem; letter-spacing:0.06em; text-transform:uppercase;
+    padding:15px 26px; text-decoration:none; border:1px solid var(--brass-bright);
+    transition:all 0.2s ease;
+  }
+  .btn-primary:hover{ background:transparent; color:var(--brass-bright); }
+  .btn-ghost{
+    font-family:'IBM Plex Mono', monospace; font-size:0.78rem; letter-spacing:0.06em; text-transform:uppercase;
+    padding:15px 26px; text-decoration:none; color:var(--paper); border:1px solid var(--line-strong);
+    transition:all 0.2s ease;
+  }
+  .btn-ghost:hover{ border-color:var(--paper); }
+
+  /* Signature: ledger dial */
+  .dial{
+    border:1px solid var(--line-strong);
+    background:var(--ink-2);
+    padding:26px;
+    font-family:'IBM Plex Mono', monospace;
+  }
+  .dial-head{
+    display:flex; justify-content:space-between; align-items:center;
+    border-bottom:1px solid var(--line); padding-bottom:14px; margin-bottom:16px;
+    font-size:0.68rem; letter-spacing:0.1em; text-transform:uppercase; color:var(--paper-dim);
+  }
+  .dial-row{
+    display:flex; justify-content:space-between; align-items:baseline;
+    padding:10px 0; border-bottom:1px dashed var(--line);
+    font-size:0.84rem;
+  }
+  .dial-row:last-child{ border-bottom:none; }
+  .dial-row .val{ color:var(--brass-bright); }
+  .dial-row .val.rust{ color:var(--rust); }
+  .pulse{
+    width:7px; height:7px; border-radius:50%; background:#2E5B3E;
+    display:inline-block; margin-right:8px;
+    animation: pulse 1.8s ease-in-out infinite;
+  }
+  @keyframes pulse{ 0%,100%{opacity:1;} 50%{opacity:0.25;} }
+
+  /* ===== Section scaffolding ===== */
+  section{ padding:108px 0; border-bottom:1px solid var(--line); position:relative; }
+  .section-head{
+    display:grid; grid-template-columns:1fr 1fr; gap:40px; align-items:end;
+    margin-bottom:64px;
+  }
+  .section-head h2{ font-size:clamp(1.9rem, 3.2vw, 2.7rem); margin-top:14px; max-width:14ch; }
+  .section-head .desc{ color:var(--paper-dim); font-size:0.98rem; max-width:48ch; }
+
+  .reveal{ opacity:0; transform:translateY(22px); transition:opacity 0.7s ease, transform 0.7s ease; }
+  .reveal.in{ opacity:1; transform:translateY(0); }
+
+  /* ===== Dossier grid (5 divisions) ===== */
+  .dossier-list{ display:flex; flex-direction:column; }
+  .dossier{
+    display:grid; grid-template-columns:120px 1fr 1.1fr; gap:40px;
+    padding:46px 0; border-top:1px solid var(--line);
+    transition:background 0.3s ease;
+  }
+  .dossier:last-child{ border-bottom:1px solid var(--line); }
+  .dossier:hover{ background:rgba(176,141,87,0.04); }
+  .dossier .num{
+    font-family:'IBM Plex Mono', monospace; font-size:0.78rem; color:var(--brass);
+    letter-spacing:0.04em; padding-top:6px;
+  }
+  .dossier .num small{ display:block; color:var(--paper-dim); font-size:0.66rem; margin-top:6px; letter-spacing:0.08em; }
+  .dossier h3{ font-size:1.5rem; color:var(--paper); }
+  .dossier .tag{
+    display:inline-block; margin-top:10px;
+    font-family:'IBM Plex Mono', monospace; font-size:0.66rem; letter-spacing:0.08em;
+    text-transform:uppercase; color:var(--teal); border:1px solid var(--teal); padding:4px 9px;
+  }
+  .dossier .body p{ color:var(--paper-dim); margin-bottom:14px; font-size:0.95rem; }
+  .dossier .body strong{ color:var(--paper); font-weight:600; }
+
+  /* ===== Capital / Agritech split ===== */
+  .split{ display:grid; grid-template-columns:1fr 1fr; gap:1px; background:var(--line); border:1px solid var(--line); }
+  .split-panel{ background:var(--ink); padding:48px; }
+  .split-panel h3{ font-size:1.5rem; margin:14px 0 16px; }
+  .split-panel p{ color:var(--paper-dim); font-size:0.94rem; margin-bottom:18px; }
+  .metric-row{ display:flex; gap:30px; margin-top:30px; flex-wrap:wrap; }
+  .metric{ font-family:'IBM Plex Mono', monospace; }
+  .metric .n{ font-size:1.8rem; color:var(--brass-bright); font-family:'Fraunces', serif; font-weight:600; }
+  .metric .l{ font-size:0.66rem; letter-spacing:0.08em; text-transform:uppercase; color:var(--paper-dim); }
+
+  /* ===== Curriculum ===== */
+  .curric-track{ display:grid; grid-template-columns:repeat(4,1fr); gap:1px; background:var(--line); border:1px solid var(--line); }
+  .curric-cell{ background:var(--ink); padding:32px 26px; min-height:230px; display:flex; flex-direction:column; justify-content:space-between; }
+  .curric-cell .stage{ font-family:'IBM Plex Mono', monospace; font-size:0.66rem; letter-spacing:0.1em; text-transform:uppercase; color:var(--brass); }
+  .curric-cell h4{ font-family:'Fraunces', serif; font-size:1.15rem; margin:14px 0 10px; color:var(--paper); }
+  .curric-cell p{ font-size:0.84rem; color:var(--paper-dim); }
+  .curric-cell .arrow{ font-family:'IBM Plex Mono', monospace; color:var(--paper-dim); font-size:0.8rem; margin-top:16px; }
+
+  /* ===== Socratic intelligence / signal feed ===== */
+  .feed-wrap{ display:grid; grid-template-columns:0.9fr 1.1fr; gap:60px; }
+  .feed{ border:1px solid var(--line-strong); }
+  .feed-item{ padding:24px 26px; border-bottom:1px solid var(--line); }
+  .feed-item:last-child{ border-bottom:none; }
+  .feed-item .meta{ font-family:'IBM Plex Mono', monospace; font-size:0.64rem; letter-spacing:0.08em; text-transform:uppercase; color:var(--paper-dim); display:flex; justify-content:space-between; margin-bottom:10px; }
+  .feed-item .meta .lock{ color:var(--rust); }
+  .feed-item h4{ font-family:'Fraunces', serif; font-size:1.08rem; margin-bottom:8px; color:var(--paper); }
+  .feed-item p{ font-size:0.86rem; color:var(--paper-dim); }
+
+  .verify-box{ border:1px solid var(--line-strong); padding:40px; background:var(--ink-2); }
+  .verify-box .eyebrow{ margin-bottom:18px; }
+  .verify-box h3{ font-size:1.5rem; margin-bottom:14px; }
+  .verify-box p{ color:var(--paper-dim); font-size:0.92rem; margin-bottom:28px; }
+  .form-row{ display:flex; flex-direction:column; gap:18px; }
+  .form-row label{ font-family:'IBM Plex Mono', monospace; font-size:0.64rem; letter-spacing:0.08em; text-transform:uppercase; color:var(--paper-dim); margin-bottom:6px; display:block; }
+  .form-row input, .form-row select{
+    width:100%; background:transparent; border:none; border-bottom:1px solid var(--line-strong);
+    color:var(--paper); font-family:'IBM Plex Sans', sans-serif; font-size:0.94rem; padding:10px 2px;
+    outline:none; transition:border-color 0.2s ease;
+  }
+  .form-row input:focus, .form-row select:focus{ border-color:var(--brass-bright); }
+  .form-row select option{ background:var(--ink); }
+  .verify-submit{
+    margin-top:10px; background:var(--brass-bright); color:var(--ink); border:1px solid var(--brass-bright);
+    font-family:'IBM Plex Mono', monospace; font-size:0.78rem; letter-spacing:0.06em; text-transform:uppercase;
+    padding:15px 24px; cursor:pointer; transition:all 0.2s ease; width:100%;
+  }
+  .verify-submit:hover{ background:transparent; color:var(--brass-bright); }
+  .verify-note{ font-family:'IBM Plex Mono', monospace; font-size:0.66rem; color:var(--paper-dim); margin-top:16px; line-height:1.7; }
+
+  /* ===== Footer ===== */
+  footer{ padding:60px 0 40px; }
+  .foot-grid{ display:grid; grid-template-columns:1.4fr 1fr 1fr 1fr; gap:40px; margin-bottom:50px; }
+  footer h5{ font-family:'IBM Plex Mono', monospace; font-size:0.66rem; letter-spacing:0.1em; text-transform:uppercase; color:var(--brass); margin-bottom:16px; }
+  footer ul{ list-style:none; }
+  footer ul li{ margin-bottom:10px; font-size:0.86rem; color:var(--paper-dim); }
+  footer ul a{ text-decoration:none; color:var(--paper-dim); transition:color 0.2s ease; }
+  footer ul a:hover{ color:var(--brass-bright); }
+  footer p.about{ color:var(--paper-dim); font-size:0.86rem; max-width:38ch; margin-top:14px; }
+  .foot-bottom{ display:flex; justify-content:space-between; padding-top:24px; border-top:1px solid var(--line); font-family:'IBM Plex Mono', monospace; font-size:0.66rem; color:var(--paper-dim); letter-spacing:0.04em; flex-wrap:wrap; gap:10px; }
+
+  /* ===== Author ===== */
+  .author{ padding:100px 0; border-bottom:1px solid var(--line); }
+  .author-card{
+    display:grid; grid-template-columns:160px 1fr; gap:48px; align-items:center;
+    border:1px solid var(--line-strong); padding:48px; background:var(--ink-2);
+  }
+  .author-mark{
+    width:120px; height:120px; border:1px solid var(--brass);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Fraunces', serif; font-size:2.4rem; font-weight:700; color:var(--brass-bright);
+  }
+  .author-info h3{ font-size:1.7rem; color:var(--paper); margin:12px 0 6px; }
+  .author-role{ font-family:'IBM Plex Mono', monospace; font-size:0.72rem; letter-spacing:0.08em; text-transform:uppercase; color:var(--paper-dim); margin-bottom:18px; }
+  .author-info p{ color:var(--paper-dim); font-size:0.94rem; max-width:60ch; }
+  @media (max-width: 640px){
+    .author-card{ grid-template-columns:1fr; text-align:left; }
+  }
+
+  @media (max-width: 920px){
+    .hero-grid{ grid-template-columns:1fr; }
+    .section-head{ grid-template-columns:1fr; }
+    .dossier{ grid-template-columns:1fr; gap:14px; }
+    .split{ grid-template-columns:1fr; }
+    .curric-track{ grid-template-columns:1fr 1fr; }
+    .feed-wrap{ grid-template-columns:1fr; }
+    .foot-grid{ grid-template-columns:1fr 1fr; }
+    nav ul{ display:none; }
+  }
+  @media (max-width: 540px){
+    .wrap, .nav, .hero{ padding-left:20px; padding-right:20px; }
+    .curric-track{ grid-template-columns:1fr; }
+    .foot-grid{ grid-template-columns:1fr; }
+  }
+
+  :focus-visible{ outline:2px solid var(--brass-bright); outline-offset:3px; }
+</style>
+</head>
+<body>
+
+<div class="ticker-bar">
+  <div class="ticker-track" id="tickerTrack"></div>
+</div>
+
+<header>
+  <div class="nav">
+    <div class="brand">THE FISCAL MIND <span class="mark">TFM</span></div>
+    <ul>
+      <li><a href="#tracking">Tracking</a></li>
+      <li><a href="#capital">Capital</a></li>
+      <li><a href="#agritech">Agritech</a></li>
+      <li><a href="#curriculum">Curriculum</a></li>
+      <li><a href="#network">Network</a></li>
+    </ul>
+    <a href="#network" class="nav-cta">Request Access</a>
+  </div>
+</header>
+
+<section class="hero" style="border-bottom:1px solid var(--line); padding-top:96px;">
+  <div class="hero-inner">
+    <div class="eyebrow">Cognitive Foundry — Macro-Advisory Engine</div>
+    <div class="hero-grid">
+      <div>
+        <h1>Reasoning built for <em>systems</em>, not headlines.</h1>
+        <p class="lede">The Fiscal Mind maps structural shifts in capital, labor, and production before they surface as consumer news — and prepares the people who must act on them.</p>
+        <div class="hero-actions">
+          <a href="#network" class="btn-primary">Request the Briefing</a>
+          <a href="#tracking" class="btn-ghost">Inspect the Framework</a>
+        </div>
+      </div>
+      <div class="dial">
+        <div class="dial-head"><span><span class="pulse"></span>Live Read</span><span>02:14:09 UTC</span></div>
+        <div class="dial-row"><span>Structural Friction Index</span><span class="val">41.6</span></div>
+        <div class="dial-row"><span>Hard-Asset Allocation Drift</span><span class="val">+2.3%</span></div>
+        <div class="dial-row"><span>Automation Displacement Pressure</span><span class="val rust">High</span></div>
+        <div class="dial-row"><span>Local Loop Resilience Score</span><span class="val">7.8 / 10</span></div>
+        <div class="dial-row"><span>Currency Erosion Vector</span><span class="val rust">Elevated</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="tracking">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div>
+        <div class="eyebrow">Division 01</div>
+        <h2>Systemic Econometric &amp; Macro Tracking</h2>
+      </div>
+      <p class="desc">The baseline observational array of the platform — built to register structural movement in global indicators before it becomes consensus narrative.</p>
+    </div>
+
+    <div class="split reveal">
+      <div class="split-panel">
+        <div class="eyebrow">Volatility &amp; Risk Metrics</div>
+        <h3>Friction beneath the noise</h3>
+        <p>We track hidden layers of market friction, evaluate corporate asset patterns, and measure structural resource allocation balances that standard volatility indices are not built to see.</p>
+        <div class="metric-row">
+          <div class="metric"><div class="n">14</div><div class="l">Friction Layers Modeled</div></div>
+          <div class="metric"><div class="n">120+</div><div class="l">Asset Patterns Tracked</div></div>
+        </div>
+      </div>
+      <div class="split-panel">
+        <div class="eyebrow">Asymmetric Analysis Engine</div>
+        <h3>One array, three vectors</h3>
+        <p>Geopolitical factors, industrial automation expansion, and transactional liquidity are merged into a single data array — surfacing macro trends well before they ripple into consumer environments.</p>
+        <div class="metric-row">
+          <div class="metric"><div class="n">3</div><div class="l">Fused Data Vectors</div></div>
+          <div class="metric"><div class="n">Daily</div><div class="l">Recalibration Cycle</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="capital">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div>
+        <div class="eyebrow">Division 02</div>
+        <h2>Structural Capital Optimization Node</h2>
+      </div>
+      <p class="desc">Asset distribution principles, re-evaluated for a high-automation era — built past superficial speculation, toward generational durability.</p>
+    </div>
+
+    <div class="dossier-list reveal">
+      <div class="dossier">
+        <div class="num">A<small>BLUEPRINT</small></div>
+        <h3>Generational Preservation Blueprinting</h3>
+        <div class="body">
+          <p>Long-range wealth-preservation engines, formulated to <strong>bypass volatile, high-frequency speculative instruments</strong> in favor of structures that hold across decades, not quarters.</p>
+          <span class="tag">Multi-Generational</span>
+        </div>
+      </div>
+      <div class="dossier">
+        <div class="num">B<small>ALLOCATION</small></div>
+        <h3>Tangible Allocation Models</h3>
+        <div class="body">
+          <p>Capital is directed into <strong>hard-asset networks, high-barrier technologies, and sovereign structural optimizations</strong> — positioned to outpace traditional currency erosion.</p>
+          <span class="tag">Hard-Asset Weighted</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="agritech">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div>
+        <div class="eyebrow">Division 03</div>
+        <h2>Agritech Production &amp; Supply Chain Insulation</h2>
+      </div>
+      <p class="desc">A practical vertical, dedicated to protecting foundational biological resource yields and optimizing agricultural GDP from the ground up.</p>
+    </div>
+
+    <div class="split reveal">
+      <div class="split-panel">
+        <div class="eyebrow">Closed-Loop Logistics Design</div>
+        <h3>Zero-waste local loops</h3>
+        <p>Hyper-efficient, technology-managed local food loops are engineered to eradicate resource waste across the entire processing chain — from yield to plate.</p>
+        <div class="metric-row">
+          <div class="metric"><div class="n">0%</div><div class="l">Target Processing Waste</div></div>
+        </div>
+      </div>
+      <div class="split-panel">
+        <div class="eyebrow">Macro-Shock Buffering</div>
+        <h3>Insulated production assets</h3>
+        <p>Predictive frameworks isolate primary production assets from international logistics variances — securing localized food security pathways regardless of global shock.</p>
+        <div class="metric-row">
+          <div class="metric"><div class="n">24/7</div><div class="l">Shock Monitoring</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="curriculum">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div>
+        <div class="eyebrow">Division 04</div>
+        <h2>Cognitive Capital Architecture</h2>
+      </div>
+      <p class="desc">An alternative developmental pipeline — built to keep human judgment in command of autonomous enterprise software, not displaced by it.</p>
+    </div>
+
+    <div class="curric-track reveal">
+      <div class="curric-cell">
+        <div>
+          <div class="stage">Foundation</div>
+          <h4>Logical Execution Frameworks</h4>
+          <p>Structured curricula centered on high-level strategy and decision logic under uncertainty.</p>
+        </div>
+        <div class="arrow">→</div>
+      </div>
+      <div class="curric-cell">
+        <div>
+          <div class="stage">Capability</div>
+          <h4>Execution Mastery</h4>
+          <p>Translating strategic frameworks into repeatable, high-leverage execution capability.</p>
+        </div>
+        <div class="arrow">→</div>
+      </div>
+      <div class="curric-cell">
+        <div>
+          <div class="stage">Fluency</div>
+          <h4>Financial Mastery</h4>
+          <p>Comprehensive command of capital mechanics — the literacy automation cannot substitute for.</p>
+        </div>
+        <div class="arrow">→</div>
+      </div>
+      <div class="curric-cell">
+        <div>
+          <div class="stage">Governance</div>
+          <h4>Labor Replacement Countermeasures</h4>
+          <p>Upgrading analytical capability so human minds remain positioned to govern autonomous systems, not compete with them.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="network" style="border-bottom:none;">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div>
+        <div class="eyebrow">Division 05</div>
+        <h2>Private Socratic Intelligence Network</h2>
+      </div>
+      <p class="desc">The primary channel for stakeholders and sovereign asset managers — bypassing the news cycle for logic-driven breakdowns of core economic paradoxes.</p>
+    </div>
+
+    <div class="feed-wrap reveal">
+      <div class="feed">
+        <div class="feed-item">
+          <div class="meta"><span>Socratic Inquiry 014</span><span class="lock">Restricted</span></div>
+          <h4>What does scarcity actually price?</h4>
+          <p>A foundational breakdown of choice mechanics under scarcity, and why most consumer pricing models price the wrong variable entirely.</p>
+        </div>
+        <div class="feed-item">
+          <div class="meta"><span>Socratic Inquiry 013</span><span class="lock">Restricted</span></div>
+          <h4>The liquidity that isn't there</h4>
+          <p>Tracing transactional liquidity vectors back to their structural source, before they appear as a headline number.</p>
+        </div>
+        <div class="feed-item">
+          <div class="meta"><span>Socratic Inquiry 012</span><span class="lock">Restricted</span></div>
+          <h4>Automation as a labor paradox</h4>
+          <p>Why expanding industrial automation does not resolve scarcity — it relocates it, and who is positioned to govern the relocation.</p>
+        </div>
+      </div>
+
+      <div class="verify-box">
+        <div class="eyebrow">Secure Verification Pipeline</div>
+        <h3>Request institutional access</h3>
+        <p>A closed-loop, opt-in interface for verified institutional inquiries. Approved contacts receive systematic, long-range model updates and platform revisions.</p>
+        <form class="form-row" onsubmit="event.preventDefault(); handleVerify(this);">
+          <div>
+            <label for="vname">Full name</label>
+            <input id="vname" type="text" required autocomplete="name">
+          </div>
+          <div>
+            <label for="vorg">Institution / mandate</label>
+            <input id="vorg" type="text" required autocomplete="organization">
+          </div>
+          <div>
+            <label for="vrole">Capacity</label>
+            <select id="vrole" required>
+              <option value="" disabled selected>Select capacity</option>
+              <option>Sovereign Asset Manager</option>
+              <option>Institutional Allocator</option>
+              <option>Family Office Principal</option>
+              <option>Research / Academic</option>
+            </select>
+          </div>
+          <div>
+            <label for="vemail">Verified contact</label>
+            <input id="vemail" type="email" required autocomplete="email">
+          </div>
+          <button type="submit" class="verify-submit">Submit for Verification</button>
+        </form>
+        <p class="verify-note" id="verifyNote">/// All inquiries are manually reviewed. Access is not guaranteed and is granted at the platform's sole discretion.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="author">
+  <div class="wrap">
+    <div class="eyebrow reveal">Author</div>
+    <div class="author-card reveal" style="margin-top:24px;">
+      <div class="author-mark">JB</div>
+      <div class="author-info">
+        <h3>Jayant Bazad</h3>
+        <div class="author-role">Economics Student</div>
+        <p>Jayant Bazad conceived and writes The Fiscal Mind as an economics student building a structural, first-principles lens on capital, labor, and production systems — bridging classroom theory with the macro questions institutions are already facing.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <div class="brand" style="font-size:1.1rem;">THE FISCAL MIND <span class="mark">TFM</span></div>
+        <p class="about">A structured cognitive foundry and macro-advisory engine, built to map systemic shifts and prepare human capital for an automated landscape.</p>
+      </div>
+      <div>
+        <h5>Platform</h5>
+        <ul>
+          <li><a href="#tracking">Macro Tracking</a></li>
+          <li><a href="#capital">Capital Node</a></li>
+          <li><a href="#agritech">Agritech Loop</a></li>
+        </ul>
+      </div>
+      <div>
+        <h5>Development</h5>
+        <ul>
+          <li><a href="#curriculum">Cognitive Architecture</a></li>
+          <li><a href="#network">Intelligence Network</a></li>
+        </ul>
+      </div>
+      <div>
+        <h5>Access</h5>
+        <ul>
+          <li><a href="#network">Request Verification</a></li>
+          <li><a href="#network">Institutional Inquiries</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 THE FISCAL MIND — STRUCTURAL INTELLIGENCE DIVISION</span>
+      <span>NOT INVESTMENT ADVICE — FOR VERIFIED INSTITUTIONAL REVIEW ONLY</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Build ticker content (duplicated for seamless loop)
+  const tickerItems = [
+    ['STRUCTURAL FRICTION INDEX','41.6','up'],
+    ['HARD-ASSET DRIFT','+2.3%','up'],
+    ['AUTOMATION PRESSURE','HIGH','down'],
+    ['LOCAL LOOP RESILIENCE','7.8/10','up'],
+    ['CURRENCY EROSION VECTOR','ELEVATED','down'],
+    ['LIQUIDITY VECTOR Δ','-0.8%','down'],
+    ['SOVEREIGN ALLOCATION FLOW','+1.4%','up'],
+    ['LABOR DISPLACEMENT RISK','RISING','down'],
+  ];
+  const track = document.getElementById('tickerTrack');
+  function buildTicker(){
+    let html = '';
+    for(let i=0;i<2;i++){
+      tickerItems.forEach(([label,val,dir])=>{
+        html += `<span>${label} <strong class="${dir}">${val}</strong></span>`;
+      });
+    }
+    track.innerHTML = html;
+  }
+  buildTicker();
+
+  // Scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, { threshold: 0.12 });
+  reveals.forEach(el=>io.observe(el));
+
+  function handleVerify(form){
+    const note = document.getElementById('verifyNote');
+    note.textContent = '/// Inquiry received. A verification analyst will respond to the contact provided within 3 business days.';
+    note.style.color = '#D8B273';
+    form.querySelectorAll('input,select').forEach(el=>el.disabled = true);
+    form.querySelector('button').textContent = 'Submitted';
+    form.querySelector('button').disabled = true;
+    form.querySelector('button').style.opacity = '0.6';
+    form.querySelector('button').style.cursor = 'default';
+  }
+</script>
+
+</body>
+</html>
